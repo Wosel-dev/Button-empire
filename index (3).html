@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Button Empire" />
+  <title>Button Empire</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" id="pwa-manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 12px) 16px env(safe-area-inset-bottom, 14px);
+      position: relative;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .profile-pill:active {
+      transform: scale(0.96);
+    }
+
+    .profile-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      text-align: center;
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.6));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .bp-label {
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .bp-value {
+      font-size: clamp(32px, 8vw, 46px);
+      font-weight: 800;
+      margin: 4px 0 10px;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .sub-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .sub-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sub-stat span:first-child {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sub-stat span:last-child {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Combo Pill */
+    .combo-bar {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .combo-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .combo-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Center Button Stage */
+    .button-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 220px;
+    }
+
+    .button-housing {
+      width: 214px;
+      height: 214px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #334155, #0f172a);
+      border: 3px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 2px 6px rgba(255, 255, 255, 0.08);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .button-housing.golden-aura {
+      border-color: #eab308;
+      box-shadow: 0 0 32px rgba(234, 179, 8, 0.3), 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    #main-btn {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.45), inset 0 3px 8px rgba(255, 255, 255, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      touch-action: manipulation;
+    }
+
+    #main-btn:active, #main-btn.pressed {
+      transform: translateY(6px) scale(0.97);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.25);
+    }
+
+    #main-btn small {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+      margin-top: 4px;
+    }
+
+    /* Button Skins */
+    .skin-classic { background: linear-gradient(145deg, #475569, #1e293b); }
+    .skin-blue    { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+    .skin-red     { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+    .skin-purple  { background: linear-gradient(145deg, #8b5cf6, #5b21b6); }
+    .skin-neon    { background: linear-gradient(145deg, #10b981, #047857); box-shadow: 0 10px 0 #064e3b, 0 0 24px rgba(16, 185, 129, 0.45) !important; }
+    .skin-golden  { background: linear-gradient(145deg, #f59e0b, #b45309); color: #fffbeb !important; }
+    .skin-diamond { background: linear-gradient(145deg, #38bdf8, #0369a1); color: #f0f9ff !important; }
+
+    /* Floating Popup Number */
+    .float-text {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 16px;
+      color: #f8fafc;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 15;
+    }
+
+    .float-text.crit {
+      color: #fbbf24;
+      font-size: 20px;
+    }
+
+    .float-text.lucky {
+      color: #4ade80;
+      font-size: 19px;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(1.12); }
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .daily-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .daily-btn.ready {
+      display: flex;
+      border-color: var(--warning);
+      color: #fde68a;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Category Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Upgrade Cards */
+    .upgrade-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upgrade-card.maxed {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .upgrade-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upgrade-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .upgrade-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-lvl { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .badge-max { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+
+    .level-pips {
+      display: flex;
+      gap: 3px;
+      margin-top: 6px;
+    }
+
+    .level-pip {
+      height: 5px;
+      flex: 1;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+
+    .level-pip.filled {
+      background: var(--accent);
+    }
+
+    .upgrade-card.maxed .level-pip.filled {
+      background: var(--success);
+    }
+
+    .upgrade-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 5px 0 3px;
+      line-height: 1.35;
+    }
+
+    .upgrade-effect {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .buy-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 100px;
+      text-align: center;
+      cursor: not-allowed;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    .buy-btn.affordable {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+      cursor: pointer;
+    }
+
+    .buy-btn.owned {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .buy-btn.maxed {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      cursor: default;
+    }
+
+    /* Stats & Settings Rows */
+    .stat-row, .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .stat-row span:first-child { color: var(--text-muted); }
+    .stat-row span:last-child  { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .toggle-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-btn.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Account Cards & Inputs */
+    .input-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 110px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .small-action-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-action-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .account-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .account-card.active {
+      border-color: var(--accent);
+    }
+
+    .auth-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div id="toast"></div>
+
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button class="profile-pill" id="open-accounts-btn" title="Switch or Manage Accounts">
+        <span class="profile-dot"></span>
+        <span id="active-account-label">Player 1</span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" id="open-stats-btn" aria-label="Statistics" title="Statistics">📊</button>
+        <button class="icon-btn" id="open-settings-btn" aria-label="Settings" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Scoreboard -->
+    <section class="scoreboard">
+      <div class="bp-label">Button Points</div>
+      <div class="bp-value" id="bp-display">0</div>
+      <div class="sub-stats">
+        <div class="sub-stat">
+          <span>Per Click</span>
+          <span id="bpc-display">1</span>
+        </div>
+        <div class="sub-stat">
+          <span>Auto / Sec</span>
+          <span id="cps-display">0 / 20</span>
+        </div>
+        <div class="sub-stat">
+          <span>Lifetime BP</span>
+          <span id="lifetime-display">0</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="combo-bar">
+      <div class="combo-badge" id="combo-badge">Combo x1.0</div>
+    </div>
+
+    <!-- Center Button -->
+    <main class="button-stage" id="button-stage">
+      <div class="button-housing" id="button-housing">
+        <button id="main-btn" class="skin-classic" aria-label="Press Button">
+          PRESS
+          <small id="btn-subtext">+1 BP</small>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="bottom-dock">
+      <button class="primary-btn" id="open-shop-btn">
+        🛒 Upgrade Shop (<span id="owned-count">0</span>/<span id="max-tier-count">330</span>)
+      </button>
+      <button class="daily-btn" id="claim-daily-btn">🎁 Daily</button>
+    </footer>
+  </div>
+
+  <!-- Upgrade Shop Modal -->
+  <div class="modal-backdrop" id="shop-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Upgrade Shop (10 Levels Each)</h2>
+        <button class="close-btn" data-close="shop-modal">Close ✕</button>
+      </div>
+      <div class="tabs" id="shop-tabs">
+        <button class="tab-btn active" data-cat="power">Click Power</button>
+        <button class="tab-btn" data-cat="mult">Multipliers</button>
+        <button class="tab-btn" data-cat="auto">Auto Click</button>
+        <button class="tab-btn" data-cat="special">Special</button>
+        <button class="tab-btn" data-cat="skins">Skins</button>
+      </div>
+      <div class="modal-body" id="upgrade-list"></div>
+    </div>
+  </div>
+
+  <!-- Statistics Modal -->
+  <div class="modal-backdrop" id="stats-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Empire Statistics</h2>
+        <button class="close-btn" data-close="stats-modal">Close ✕</button>
+      </div>
+      <div class="modal-body" id="stats-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="close-btn" data-close="settings-modal">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <button class="toggle-btn" id="toggle-sound">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Ambient Music</span>
+          <button class="toggle-btn" id="toggle-music">OFF</button>
+        </div>
+        <div class="setting-row">
+          <span>Vibration Feedback</span>
+          <button class="toggle-btn" id="toggle-vibration">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Button Animations</span>
+          <button class="toggle-btn" id="toggle-animations">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Reduced Effects Mode</span>
+          <button class="toggle-btn" id="toggle-reduced">OFF</button>
+        </div>
+        <button class="secondary-action-btn" id="settings-accounts-btn">👤 Manage Accounts & Login</button>
+        <button class="danger-btn" id="reset-progress-btn">Reset Current Account Progress</button>
+        <button class="close-btn" style="width:100%;padding:12px;" data-close="settings-modal">Return to Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accounts & Save Profiles Modal -->
+  <div class="modal-backdrop" id="accounts-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Accounts & Cross-Device Login</h2>
+        <button class="close-btn" data-close="accounts-modal">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Username + Password Sign Up / Log In -->
+        <div class="auth-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <strong style="font-size:13px;">🔑 Username & Password Account</strong>
+            <span id="cloud-status-pill" style="font-size:11px;color:var(--text-muted);">Local + Cloud Ready</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+            Register or log in with a <strong>username & password</strong>. Your password is hashed locally (SHA-256) and used to unlock your save on this device or log in from any other device when connected to a cloud URL.
+          </div>
+          <div class="input-group">
+            <input type="text" id="auth-username" class="text-input" placeholder="Username (e.g. Wiselybro)" maxlength="24" autocomplete="username" />
+            <input type="password" id="auth-password" class="text-input" placeholder="Password" maxlength="40" autocomplete="current-password" />
+          </div>
+          <div class="input-group">
+            <button class="small-action-btn" id="auth-login-btn" style="flex:1;">Log In</button>
+            <button class="secondary-action-btn" id="auth-register-btn" style="flex:1;">+ Create Account</button>
+          </div>
+        </div>
+
+        <!-- Saved Local Accounts List -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <strong style="font-size:13px;">Saved Accounts on This Device</strong>
+          <div id="accounts-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Cross-Device Sync Options -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:13px;">🌐 Cross-Device Sync Options</strong>
+
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+            <strong>1. Cloud Login Server (For Username & Password Across Devices):</strong> Paste a free Firebase Realtime Database URL once on each device so <b>Log In</b> pulls your save automatically anywhere.
+          </div>
+          <div class="input-group">
+            <input type="url" id="cloud-db-url" class="text-input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            <button class="secondary-action-btn" id="save-cloud-btn">☁️ Save URL</button>
+          </div>
+
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;margin-top:2px;">
+            <strong>2. Live Device-to-Device Beam (No Server Needed):</strong> Send your account directly to another device using a 6-digit code.
+          </div>
+          <div class="input-group">
+            <button class="secondary-action-btn" id="host-sync-btn">📡 Send to Device</button>
+            <button class="secondary-action-btn" id="join-sync-btn">📲 Receive From Device</button>
+          </div>
+          <div id="sync-status-box" style="display:none;background:var(--bg);border:1px solid var(--accent);border-radius:10px;padding:10px;font-size:12px;"></div>
+
+          <strong style="font-size:13px;margin-top:4px;">3. Offline File, Link & Code Backups</strong>
+          <div class="input-group">
+            <button class="secondary-action-btn" id="copy-link-btn">🔗 Copy Sync Link</button>
+            <button class="secondary-action-btn" id="export-file-btn">⬇ Save File</button>
+            <button class="secondary-action-btn" id="import-file-btn">⬆ Load File</button>
+            <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div class="input-group">
+            <button class="secondary-action-btn" id="copy-code-btn">📋 Copy Save Code</button>
+            <button class="secondary-action-btn" id="paste-code-btn">📥 Load Save Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline / Daily / Confirm Dialog Modal -->
+  <div class="modal-backdrop" id="dialog-modal">
+    <div class="modal-sheet" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 id="dialog-title">Notice</h2>
+        <button class="close-btn" data-close="dialog-modal">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="dialog-message" style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.5;"></p>
+        <input type="password" id="dialog-secret-input" class="text-input" placeholder="Enter password" maxlength="40" style="display:none;" />
+        <textarea id="dialog-code-input" class="text-input" rows="3" placeholder="Paste save code here..." style="display:none;font-family:monospace;font-size:12px;"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button class="close-btn" data-close="dialog-modal">Cancel</button>
+          <button class="small-action-btn" id="dialog-confirm-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ==========================================
+      // 1. UPGRADE DEFINITIONS (33 Upgrades x 10 Levels = 330 Tiers)
+      // Harder pacing: steeper cost scaling & tighter balance
+      // ==========================================
+      const MAX_LEVEL = 10;
+      const MAX_CPS = 20;
+
+      const UPGRADES = [
+        // A. Clicking Power (7) - Harder base costs & 1.52x per-level scaling
+        { id: "pwr_1", cat: "power", name: "Stronger Finger", desc: "Reinforced tapping technique for higher base yield.", effectPerLvl: "+1 BP / click", baseCost: 30, costGrowth: 1.52, addClickPerLvl: 1 },
+        { id: "pwr_2", cat: "power", name: "Double Tap", desc: "Two-finger rhythm raises base strike output.", effectPerLvl: "+2 BP / click", baseCost: 140, costGrowth: 1.55, addClickPerLvl: 2 },
+        { id: "pwr_3", cat: "power", name: "Power Touch", desc: "Focused kinetic press on the core switch.", effectPerLvl: "+4 BP / click", baseCost: 520, costGrowth: 1.58, addClickPerLvl: 4 },
+        { id: "pwr_4", cat: "power", name: "Super Touch", desc: "High-pressure mechanical actuation.", effectPerLvl: "+8 BP / click", baseCost: 1950, costGrowth: 1.60, addClickPerLvl: 8 },
+        { id: "pwr_5", cat: "power", name: "Mega Touch", desc: "Heavy-duty hydraulic press force.", effectPerLvl: "+18 BP / click", baseCost: 7400, costGrowth: 1.62, addClickPerLvl: 18 },
+        { id: "pwr_6", cat: "power", name: "Ultra Touch", desc: "Precision electromagnetic pulse per tap.", effectPerLvl: "+35 BP / click", baseCost: 28000, costGrowth: 1.65, addClickPerLvl: 35 },
+        { id: "pwr_7", cat: "power", name: "Legendary Touch", desc: "Master-tier impact that shakes the vault.", effectPerLvl: "+70 BP / click", baseCost: 110000, costGrowth: 1.68, addClickPerLvl: 70 },
+
+        // B. Multipliers (6) - Harder scaling & additive/stepped boost per level (+0.15x to +0.85x per level)
+        { id: "mul_1", cat: "mult", name: "Double Power", desc: "Scales clicking multiplier by +0.15x per level.", effectPerLvl: "+0.15x Click Mult", baseCost: 450, costGrowth: 1.72, multPerLvl: 0.15 },
+        { id: "mul_2", cat: "mult", name: "Triple Power", desc: "Scales clicking multiplier by +0.22x per level.", effectPerLvl: "+0.22x Click Mult", baseCost: 2800, costGrowth: 1.76, multPerLvl: 0.22 },
+        { id: "mul_3", cat: "mult", name: "Power Boost", desc: "Overclocks click circuits by +0.35x per level.", effectPerLvl: "+0.35x Click Mult", baseCost: 19000, costGrowth: 1.80, multPerLvl: 0.35 },
+        { id: "mul_4", cat: "mult", name: "Advanced Multiplier", desc: "Industrial voltage surge adds +0.55x per level.", effectPerLvl: "+0.55x Click Mult", baseCost: 135000, costGrowth: 1.85, multPerLvl: 0.55 },
+        { id: "mul_5", cat: "mult", name: "Elite Multiplier", desc: "Quantum relay amplifies clicks by +0.70x per level.", effectPerLvl: "+0.70x Click Mult", baseCost: 850000, costGrowth: 1.90, multPerLvl: 0.70 },
+        { id: "mul_6", cat: "mult", name: "Ultimate Multiplier", desc: "Apex empire overdrive adds +0.85x per level.", effectPerLvl: "+0.85x Click Mult", baseCost: 5500000, costGrowth: 1.95, multPerLvl: 0.85 },
+
+        // C. Automatic Clicking (7) - Hard capped at 20 CPS across auto upgrades
+        { id: "aut_1", cat: "auto", name: "Basic Auto Clicker", desc: "Mechanical ticker; 0.2 CPS per level (2 CPS max).", effectPerLvl: "+0.2 Auto CPS", baseCost: 120, costGrowth: 1.55, addCpsPerLvl: 0.2 },
+        { id: "aut_2", cat: "auto", name: "Improved Auto Clicker", desc: "Dual-cam actuator; +0.3 CPS per level (3 CPS max).", effectPerLvl: "+0.3 Auto CPS", baseCost: 620, costGrowth: 1.60, addCpsPerLvl: 0.3 },
+        { id: "aut_3", cat: "auto", name: "Advanced Auto Clicker", desc: "Motorized piston; +0.5 CPS per level (5 CPS max).", effectPerLvl: "+0.5 Auto CPS", baseCost: 3400, costGrowth: 1.65, addCpsPerLvl: 0.5 },
+        { id: "aut_4", cat: "auto", name: "Professional Auto Clicker", desc: "Servo presser; +0.8 CPS per level (8 CPS max).", effectPerLvl: "+0.8 Auto CPS", baseCost: 18500, costGrowth: 1.70, addCpsPerLvl: 0.8 },
+        { id: "aut_5", cat: "auto", name: "Elite Auto Clicker", desc: "Solenoid array; +1.2 CPS per level (12 CPS max).", effectPerLvl: "+1.2 Auto CPS", baseCost: 95000, costGrowth: 1.75, addCpsPerLvl: 1.2 },
+        { id: "aut_6", cat: "auto", name: "Maximum Auto Clicker", desc: "Synchronized pulse unit; +1.5 CPS per level.", effectPerLvl: "+1.5 Auto CPS", baseCost: 450000, costGrowth: 1.80, addCpsPerLvl: 1.5 },
+        { id: "aut_7", cat: "auto", name: "Ultimate Auto Clicker", desc: "Apex auto unit; +2.0 CPS per level (20 CPS cap).", effectPerLvl: "+2.0 Auto CPS", baseCost: 1900000, costGrowth: 1.85, addCpsPerLvl: 2.0 },
+
+        // D. Special Upgrades (7) - 10 levels each with balanced progression
+        { id: "spc_lucky", cat: "special", name: "Lucky Click", desc: "+1.2% chance per level (up to 12%) for a 2.5x bonus.", effectPerLvl: "+1.2% Lucky (2.5x)", baseCost: 950, costGrowth: 1.65 },
+        { id: "spc_crit", cat: "special", name: "Critical Click", desc: "+0.8% chance per level (up to 8%) for a 5x strike.", effectPerLvl: "+0.8% Crit (5x)", baseCost: 3800, costGrowth: 1.72 },
+        { id: "spc_combo", cat: "special", name: "Combo System", desc: "Raises max combo streak cap by +0.10x per level (up to 2.0x).", effectPerLvl: "+0.10x Max Combo", baseCost: 6500, costGrowth: 1.68 },
+        { id: "spc_daily", cat: "special", name: "Daily Bonus", desc: "Unlocks daily reward; higher levels boost reward payout.", effectPerLvl: "Daily Reward Tier", baseCost: 2200, costGrowth: 1.60 },
+        { id: "spc_offline", cat: "special", name: "Offline Earnings", desc: "Earn 4% of auto output per level while away (up to 40%, 6h cap).", effectPerLvl: "+4% Offline Rate", baseCost: 11000, costGrowth: 1.70 },
+        { id: "spc_saver", cat: "special", name: "Point Saver", desc: "Reduces upgrade costs by 1.5% per level (up to -15% at Lv.10).", effectPerLvl: "-1.5% Upgrade Cost", baseCost: 25000, costGrowth: 1.75 },
+        { id: "spc_golden_btn", cat: "special", name: "Golden Button", desc: "Infuses button housing for +2.5% global BP per level (up to +25%).", effectPerLvl: "+2.5% Global BP", baseCost: 190000, costGrowth: 1.82 },
+
+        // E. Customization Skins (6) - 10 levels each: Lv.1 unlocks skin, Lv.2-10 add prestige boost per level
+        { id: "skin_blue", cat: "skins", name: "Blue Button Skin", desc: "Lv.1 unlocks Cobalt cap; Lv.2-10 adds +1% click BP per level.", effectPerLvl: "+1% Click BP / Lv", baseCost: 250, costGrowth: 1.55, skinClass: "skin-blue" },
+        { id: "skin_red", cat: "skins", name: "Red Button Skin", desc: "Lv.1 unlocks Crimson cap; Lv.2-10 adds +2% click BP per level.", effectPerLvl: "+2% Click BP / Lv", baseCost: 850, costGrowth: 1.60, skinClass: "skin-red" },
+        { id: "skin_purple", cat: "skins", name: "Purple Button Skin", desc: "Lv.1 unlocks Royal cap; Lv.2-10 adds +3% click BP per level.", effectPerLvl: "+3% Click BP / Lv", baseCost: 2900, costGrowth: 1.65, skinClass: "skin-purple" },
+        { id: "skin_neon", cat: "skins", name: "Neon Button Skin", desc: "Lv.1 unlocks Emerald glow; Lv.2-10 adds +5% click BP per level.", effectPerLvl: "+5% Click BP / Lv", baseCost: 12000, costGrowth: 1.70, skinClass: "skin-neon" },
+        { id: "skin_golden", cat: "skins", name: "Golden Button Skin", desc: "Lv.1 unlocks 24k Gold cap; Lv.2-10 adds +8% click BP per level.", effectPerLvl: "+8% Click BP / Lv", baseCost: 60000, costGrowth: 1.78, skinClass: "skin-golden" },
+        { id: "skin_diamond", cat: "skins", name: "Diamond Button Skin", desc: "Lv.1 unlocks Diamond cap; Lv.2-10 adds +12% click BP per level.", effectPerLvl: "+12% Click BP / Lv", baseCost: 280000, costGrowth: 1.85, skinClass: "skin-diamond" }
+      ];
+
+      const STORAGE_ROOT_KEY = "button_empire_accounts_v2";
+      const CLOUD_URL_KEY = "button_empire_cloud_url";
+
+      // ==========================================
+      // 2. PASSWORD HASHING & ACCOUNT STATE
+      // ==========================================
+      async function hashSecret(username, password) {
+        if (!password) return "";
+        const normalized = `${username.trim().toLowerCase()}::${password}`;
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+        let h = 2166136261;
+        for (let i = 0; i < normalized.length; i++) {
+          h ^= normalized.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fb_" + (h >>> 0).toString(16);
+      }
+
+      function normalizePurchasedMap(rawPurchased) {
+        const out = {};
+        if (!rawPurchased || typeof rawPurchased !== "object") return out;
+        for (const [k, v] of Object.entries(rawPurchased)) {
+          if (typeof v === "number" && v > 0) {
+            out[k] = Math.min(MAX_LEVEL, Math.floor(v));
+          } else if (v === true) {
+            out[k] = 1;
+          }
+        }
+        return out;
+      }
+
+      function createFreshSave(name = "Player 1", passwordHash = "") {
+        return {
+          id: "acc_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+          name,
+          passwordHash,
+          bp: 0,
+          lifetimeBp: 0,
+          purchased: {},
+          equippedSkin: "skin-classic",
+          stats: {
+            totalClicks: 0,
+            totalUpgrades: 0,
+            timePlayedSec: 0,
+            highestCombo: 1
+          },
+          settings: {
+            sound: true,
+            music: false,
+            vibration: true,
+            animations: true,
+            reducedEffects: false
+          },
+          lastDailyClaim: 0,
+          lastSavedAt: Date.now()
+        };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ROOT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+              parsed.accounts.forEach(acc => {
+                acc.purchased = normalizePurchasedMap(acc.purchased);
+              });
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn("Storage load fallback:", e);
+        }
+        const initial = createFreshSave("Player 1", "");
+        return { activeId: initial.id, accounts: [initial] };
+      }
+
+      let store = loadStore();
+      let state = store.accounts.find(a => a.id === store.activeId) || store.accounts[0];
+      state.purchased = normalizePurchasedMap(state.purchased);
+
+      function persistStoreLocal() {
+        try {
+          state.lastSavedAt = Date.now();
+          const idx = store.accounts.findIndex(a => a.id === state.id);
+          if (idx >= 0) store.accounts[idx] = state;
+          store.activeId = state.id;
+          localStorage.setItem(STORAGE_ROOT_KEY, JSON.stringify(store));
+        } catch (e) {
+          console.warn("Save failed:", e);
+        }
+      }
+
+      // ==========================================
+      // 3. DERIVED STATS & ECONOMY CALCULATIONS
+      // ==========================================
+      function getUpgradeLevel(id) {
+        return Math.min(MAX_LEVEL, Math.max(0, state.purchased[id] || 0));
+      }
+
+      function getTotalUpgradeLevels() {
+        return UPGRADES.reduce((sum, u) => sum + getUpgradeLevel(u.id), 0);
+      }
+
+      function getUpgradePrice(upg, lvl = getUpgradeLevel(upg.id)) {
+        let price = upg.baseCost * Math.pow(upg.costGrowth, lvl);
+        const saverLvl = getUpgradeLevel("spc_saver");
+        if (saverLvl > 0 && upg.id !== "spc_saver") {
+          price *= (1 - 0.015 * saverLvl);
+        }
+        return Math.max(1, Math.ceil(price));
+      }
+
+      function getSkinClickBonusFactor() {
+        const skinRates = {
+          skin_blue: 0.01,
+          skin_red: 0.02,
+          skin_purple: 0.03,
+          skin_neon: 0.05,
+          skin_golden: 0.08,
+          skin_diamond: 0.12
+        };
+        let bonus = 0;
+        for (const [id, rate] of Object.entries(skinRates)) {
+          const lvl = getUpgradeLevel(id);
+          if (lvl > 1) {
+            bonus += (lvl - 1) * rate;
+          }
+        }
+        return 1 + bonus;
+      }
+
+      function getClickPower() {
+        let base = 1;
+        let mult = 1;
+        for (const upg of UPGRADES) {
+          const lvl = getUpgradeLevel(upg.id);
+          if (lvl <= 0) continue;
+          if (upg.addClickPerLvl) base += upg.addClickPerLvl * lvl;
+          if (upg.multPerLvl) mult += upg.multPerLvl * lvl;
+        }
+        const goldenLvl = getUpgradeLevel("spc_golden_btn");
+        const globalBonus = 1 + (0.025 * goldenLvl);
+        const skinBonus = getSkinClickBonusFactor();
+        return Math.max(1, Math.floor(base * mult * globalBonus * skinBonus));
+      }
+
+      function getAutoCps() {
+        let total = 0;
+        for (const upg of UPGRADES) {
+          const lvl = getUpgradeLevel(upg.id);
+          if (lvl > 0 && upg.addCpsPerLvl) {
+            total += upg.addCpsPerLvl * lvl;
+          }
+        }
+        return Math.min(MAX_CPS, +total.toFixed(2));
+      }
+
+      function formatNum(n) {
+        if (!Number.isFinite(n)) return "0";
+        if (n < 1000) return Math.floor(n).toLocaleString();
+        const units = ["K", "M", "B", "T", "Qa", "Qi"];
+        let u = -1;
+        let val = n;
+        while (val >= 1000 && u < units.length - 1) {
+          val /= 1000;
+          u++;
+        }
+        return val.toFixed(val >= 100 ? 1 : 2) + units[u];
+      }
+
+      function formatCps(cps) {
+        if (cps <= 0) return "0";
+        return Number.isInteger(cps) ? String(cps) : cps.toFixed(1);
+      }
+
+      function formatTime(sec) {
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}h ${m}m ${rem}s`;
+        if (m > 0) return `${m}m ${rem}s`;
+        return `${rem}s`;
+      }
+
+      // ==========================================
+      // 4. LIGHTWEIGHT WEB AUDIO SYNTHESIZER
+      // ==========================================
+      let audioCtx = null;
+      let musicInterval = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration = 0.06, type = "sine", vol = 0.08) {
+        if (!state.settings.sound) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function updateMusicLoop() {
+        if (musicInterval) {
+          clearInterval(musicInterval);
+          musicInterval = null;
+        }
+        if (!state.settings.music) return;
+        const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+        let step = 0;
+        musicInterval = setInterval(() => {
+          if (!state.settings.music || document.hidden) return;
+          ensureAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+          step++;
+        }, 650);
+      }
+
+      // ==========================================
+      // 5. UI REFERENCES & RENDERING
+      // ==========================================
+      const elBp = document.getElementById("bp-display");
+      const elBpc = document.getElementById("bpc-display");
+      const elCps = document.getElementById("cps-display");
+      const elLifetime = document.getElementById("lifetime-display");
+      const elBtnSub = document.getElementById("btn-subtext");
+      const elMainBtn = document.getElementById("main-btn");
+      const elHousing = document.getElementById("button-housing");
+      const elOwnedCount = document.getElementById("owned-count");
+      const elMaxTierCount = document.getElementById("max-tier-count");
+      const elComboBadge = document.getElementById("combo-badge");
+      const elActiveAccLabel = document.getElementById("active-account-label");
+      const elDailyBtn = document.getElementById("claim-daily-btn");
+      const elToast = document.getElementById("toast");
+
+      elMaxTierCount.textContent = UPGRADES.length * MAX_LEVEL;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2400);
+      }
+
+      let currentShopCat = "power";
+      let comboMultiplier = 1.0;
+      let lastClickTs = 0;
+
+      function isAccountProtected(acc) {
+        return !!(acc.passwordHash || acc.pin);
+      }
+
+      async function verifyAccountSecret(acc, rawInput) {
+        if (acc.passwordHash) {
+          const h = await hashSecret(acc.name, rawInput);
+          return h === acc.passwordHash;
+        }
+        if (acc.pin) {
+          return rawInput === acc.pin;
+        }
+        return true;
+      }
+
+      function renderHud() {
+        const bpc = getClickPower();
+        const cps = getAutoCps();
+        const totalLvls = getTotalUpgradeLevels();
+
+        elBp.textContent = formatNum(state.bp);
+        elBpc.textContent = formatNum(bpc);
+        elCps.textContent = `${formatCps(cps)} / ${MAX_CPS}`;
+        elLifetime.textContent = formatNum(state.lifetimeBp);
+        elBtnSub.textContent = `+${formatNum(bpc)} BP`;
+        elOwnedCount.textContent = totalLvls;
+        elActiveAccLabel.textContent = state.name + (isAccountProtected(state) ? " 🔒" : "");
+
+        elMainBtn.className = state.equippedSkin || "skin-classic";
+        elHousing.classList.toggle("golden-aura", getUpgradeLevel("spc_golden_btn") > 0);
+
+        if (getUpgradeLevel("spc_daily") > 0) {
+          const ready = (Date.now() - (state.lastDailyClaim || 0)) >= 86400000;
+          elDailyBtn.classList.toggle("ready", ready);
+        } else {
+          elDailyBtn.classList.remove("ready");
+        }
+      }
+
+      function renderShop() {
+        const list = document.getElementById("upgrade-list");
+        list.innerHTML = "";
+        const items = UPGRADES.filter(u => u.cat === currentShopCat);
+
+        for (const upg of items) {
+          const lvl = getUpgradeLevel(upg.id);
+          const isMax = lvl >= MAX_LEVEL;
+          const price = getUpgradePrice(upg, lvl);
+          const canAfford = !isMax && state.bp >= price;
+
+          const card = document.createElement("div");
+          card.className = "upgrade-card" + (isMax ? " maxed" : "");
+
+          let btnText = "";
+          let btnClass = "buy-btn";
+          if (isMax) {
+            btnText = upg.cat === "skins" && state.equippedSkin !== upg.skinClass
+              ? "MAX Lv.10<br><small>Equip</small>"
+              : "MAX Lv.10";
+            btnClass += upg.cat === "skins" && state.equippedSkin !== upg.skinClass ? " owned" : " maxed";
+          } else {
+            btnText = `${formatNum(price)} BP<br><small>→ Lv.${lvl + 1}</small>`;
+            if (canAfford) btnClass += " affordable";
+          }
+
+          let pipsHtml = `<div class="level-pips">`;
+          for (let i = 1; i <= MAX_LEVEL; i++) {
+            pipsHtml += `<span class="level-pip ${i <= lvl ? "filled" : ""}"></span>`;
+          }
+          pipsHtml += `</div>`;
+
+          card.innerHTML = `
+            <div class="upgrade-info">
+              <div class="upgrade-title-row">
+                <span class="upgrade-name">${upg.name}</span>
+                <span class="badge ${isMax ? "badge-max" : "badge-lvl"}">Lv.${lvl}/${MAX_LEVEL}</span>
+              </div>
+              ${pipsHtml}
+              <div class="upgrade-desc">${upg.desc}</div>
+              <div class="upgrade-effect">${upg.effectPerLvl}</div>
+            </div>
+            <button class="${btnClass}" data-upg="${upg.id}">${btnText}</button>
+          `;
+          list.appendChild(card);
+        }
+      }
+
+      function renderStats() {
+        const list = document.getElementById("stats-list");
+        const rows = [
+          ["Account Username", state.name],
+          ["Total Clicks", formatNum(state.stats.totalClicks)],
+          ["Total BP Earned", formatNum(state.lifetimeBp)],
+          ["Current BP", formatNum(state.bp)],
+          ["BP Per Click", formatNum(getClickPower())],
+          ["Auto Clicks / Sec", `${formatCps(getAutoCps())} (Max ${MAX_CPS})`],
+          ["Upgrade Levels", `${getTotalUpgradeLevels()} / ${UPGRADES.length * MAX_LEVEL}`],
+          ["Time Played", formatTime(state.stats.timePlayedSec)],
+          ["Highest Combo", `x${(state.stats.highestCombo || 1).toFixed(1)}`]
+        ];
+        list.innerHTML = rows.map(([k, v]) => `
+          <div class="stat-row"><span>${k}</span><span>${v}</span></div>
+        `).join("");
+      }
+
+      function renderSettings() {
+        const map = [
+          ["toggle-sound", state.settings.sound],
+          ["toggle-music", state.settings.music],
+          ["toggle-vibration", state.settings.vibration],
+          ["toggle-animations", state.settings.animations],
+          ["toggle-reduced", state.settings.reducedEffects]
+        ];
+        for (const [id, val] of map) {
+          const btn = document.getElementById(id);
+          btn.textContent = val ? "ON" : "OFF";
+          btn.classList.toggle("on", !!val);
+        }
+      }
+
+      // ==========================================
+      // 6. CORE GAMEPLAY INTERACTIONS
+      // ==========================================
+      function spawnFloatingText(text, type = "") {
+        if (state.settings.reducedEffects || !state.settings.animations) return;
+        const stage = document.getElementById("button-stage");
+        const el = document.createElement("div");
+        el.className = "float-text " + type;
+        el.textContent = text;
+        const offsetX = (Math.random() - 0.5) * 80;
+        el.style.left = `calc(50% + ${offsetX}px)`;
+        el.style.top = "36%";
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 750);
+      }
+
+      function handleManualClick() {
+        const now = Date.now();
+        let gain = getClickPower();
+        let popupType = "";
+        let tag = "";
+
+        const comboLvl = getUpgradeLevel("spc_combo");
+        if (comboLvl > 0) {
+          const maxCombo = +(1.0 + comboLvl * 0.1).toFixed(1);
+          if (now - lastClickTs <= 550) {
+            comboMultiplier = Math.min(maxCombo, +(comboMultiplier + 0.1).toFixed(1));
+          } else {
+            comboMultiplier = 1.0;
+          }
+          if (comboMultiplier > (state.stats.highestCombo || 1)) {
+            state.stats.highestCombo = comboMultiplier;
+          }
+          elComboBadge.textContent = `Combo x${comboMultiplier.toFixed(1)}`;
+          elComboBadge.classList.toggle("visible", comboMultiplier > 1.0);
+        }
+        lastClickTs = now;
+        gain = Math.floor(gain * comboMultiplier);
+
+        const critLvl = getUpgradeLevel("spc_crit");
+        const luckyLvl = getUpgradeLevel("spc_lucky");
+        if (critLvl > 0 && Math.random() < (0.008 * critLvl)) {
+          gain *= 5;
+          popupType = "crit";
+          tag = " CRIT!";
+        } else if (luckyLvl > 0 && Math.random() < (0.012 * luckyLvl)) {
+          gain = Math.floor(gain * 2.5);
+          popupType = "lucky";
+          tag = " LUCKY!";
+        }
+
+        state.bp += gain;
+        state.lifetimeBp += gain;
+        state.stats.totalClicks += 1;
+
+        playTone(popupType === "crit" ? 660 : 440, 0.055, "triangle", 0.08);
+        if (state.settings.vibration && navigator.vibrate) {
+          navigator.vibrate(12);
+        }
+
+        spawnFloatingText(`+${formatNum(gain)}${tag}`, popupType);
+        renderHud();
+      }
+
+      elMainBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        handleManualClick();
+      });
+
+      document.getElementById("upgrade-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-upg]");
+        if (!btn) return;
+        const id = btn.dataset.upg;
+        const upg = UPGRADES.find(u => u.id === id);
+        if (!upg) return;
+
+        const lvl = getUpgradeLevel(id);
+        if (lvl >= MAX_LEVEL) {
+          if (upg.cat === "skins" && state.equippedSkin !== upg.skinClass) {
+            state.equippedSkin = upg.skinClass;
+            persistStore();
+            renderHud();
+            renderShop();
+            showToast(`Equipped ${upg.name}`);
+          }
+          return;
+        }
+
+        const price = getUpgradePrice(upg, lvl);
+        if (state.bp < price) {
+          showToast("Not enough Button Points");
+          return;
+        }
+
+        const nextLvl = lvl + 1;
+        state.bp = Math.max(0, state.bp - price);
+        state.purchased[id] = nextLvl;
+        state.stats.totalUpgrades += 1;
+
+        if (upg.cat === "skins" && nextLvl === 1) {
+          state.equippedSkin = upg.skinClass;
+        }
+        if (id === "spc_daily" && !state.lastDailyClaim) {
+          state.lastDailyClaim = 0;
+        }
+
+        playTone(587.33, 0.12, "sine", 0.1);
+        persistStore();
+        renderHud();
+        renderShop();
+        showToast(`${upg.name} → Lv.${nextLvl}!`);
+      });
+
+      elDailyBtn.addEventListener("click", () => {
+        const dailyLvl = getUpgradeLevel("spc_daily");
+        if (dailyLvl <= 0) return;
+        if ((Date.now() - (state.lastDailyClaim || 0)) < 86400000) return;
+        const tierMult = 1 + (dailyLvl - 1) * 0.25;
+        const reward = Math.floor(Math.max(400, ((getClickPower() * 20) + (getAutoCps() * getClickPower() * 45)) * tierMult));
+        state.bp += reward;
+        state.lifetimeBp += reward;
+        state.lastDailyClaim = Date.now();
+        persistStore();
+        renderHud();
+        playTone(784, 0.16, "triangle", 0.1);
+        showToast(`Daily Bonus (Lv.${dailyLvl}): +${formatNum(reward)} BP!`);
+      });
+
+      // ==========================================
+      // 7. AUTO-CLICK & GAME LOOP (60 FPS SAFE)
+      // ==========================================
+      let autoAccumulator = 0;
+      let secondAccumulator = 0;
+      let lastFrame = performance.now();
+
+      function gameLoop(now) {
+        const dt = Math.min(0.25, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        const cps = getAutoCps();
+        if (cps > 0) {
+          autoAccumulator += dt * cps;
+          const ticks = Math.floor(autoAccumulator);
+          if (ticks > 0) {
+            autoAccumulator -= ticks;
+            const gain = ticks * getClickPower();
+            state.bp += gain;
+            state.lifetimeBp += gain;
+          }
+        }
+
+        if (comboMultiplier > 1.0 && Date.now() - lastClickTs > 750) {
+          comboMultiplier = 1.0;
+          elComboBadge.classList.remove("visible");
+        }
+
+        secondAccumulator += dt;
+        if (secondAccumulator >= 1) {
+          state.stats.timePlayedSec += Math.floor(secondAccumulator);
+          secondAccumulator %= 1;
+          renderHud();
+          if (document.getElementById("shop-modal").classList.contains("open")) {
+            renderShop();
+          }
+          if (document.getElementById("stats-modal").classList.contains("open")) {
+            renderStats();
+          }
+        } else if (cps > 0) {
+          elBp.textContent = formatNum(state.bp);
+          elLifetime.textContent = formatNum(state.lifetimeBp);
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      setInterval(() => persistStore(), 10000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) persistStore();
+      });
+
+      // ==========================================
+      // 8. DIALOG HELPER & ACCOUNT MANAGEMENT
+      // ==========================================
+      function openDialog({ title, message, showSecret = false, secretPlaceholder = "Enter password", secretMax = 40, secretType = "password", showCode = false, onConfirm }) {
+        const modal = document.getElementById("dialog-modal");
+        document.getElementById("dialog-title").textContent = title;
+        document.getElementById("dialog-message").textContent = message;
+        const secretInput = document.getElementById("dialog-secret-input");
+        const codeInput = document.getElementById("dialog-code-input");
+        secretInput.value = "";
+        secretInput.placeholder = secretPlaceholder;
+        secretInput.maxLength = secretMax;
+        secretInput.type = secretType;
+        codeInput.value = "";
+        secretInput.style.display = showSecret ? "block" : "none";
+        codeInput.style.display = showCode ? "block" : "none";
+
+        const confirmBtn = document.getElementById("dialog-confirm-btn");
+        const freshBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(freshBtn, confirmBtn);
+
+        freshBtn.addEventListener("click", async () => {
+          const ok = await onConfirm({
+            secret: secretInput.value.trim(),
+            code: codeInput.value.trim()
+          });
+          if (ok !== false) modal.classList.remove("open");
+        });
+
+        modal.classList.add("open");
+      }
+
+      function renderAccountsList() {
+        const container = document.getElementById("accounts-list");
+        container.innerHTML = "";
+        for (const acc of store.accounts) {
+          acc.purchased = normalizePurchasedMap(acc.purchased);
+          const isCurrent = acc.id === state.id;
+          const lvlSum = Object.values(acc.purchased).reduce((a, b) => a + b, 0);
+          const card = document.createElement("div");
+          card.className = "account-card" + (isCurrent ? " active" : "");
+          card.innerHTML = `
+            <div>
+              <div style="font-weight:800;font-size:14px;">
+                ${acc.name} ${isAccountProtected(acc) ? "🔒" : ""} ${isCurrent ? '<span class="badge badge-max">Active</span>' : ""}
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+                ${formatNum(acc.bp)} BP · ${lvlSum}/${UPGRADES.length * MAX_LEVEL} Levels
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${!isCurrent ? `<button class="small-action-btn" data-switch="${acc.id}">Switch</button>` : ""}
+              ${store.accounts.length > 1 ? `<button class="secondary-action-btn" data-del="${acc.id}">🗑</button>` : ""}
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      }
+
+      function applyImportedAccount(incoming, sourceLabel = "Synced") {
+        if (!incoming || typeof incoming.bp !== "number" || !incoming.purchased) {
+          throw new Error("Invalid account payload");
+        }
+        incoming.purchased = normalizePurchasedMap(incoming.purchased);
+        const existingIdx = store.accounts.findIndex(
+          a => a.name.toLowerCase() === (incoming.name || "").toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          incoming.id = store.accounts[existingIdx].id;
+          store.accounts[existingIdx] = incoming;
+        } else {
+          incoming.id = incoming.id || ("acc_" + Date.now());
+          store.accounts.push(incoming);
+        }
+        state = incoming;
+        persistStore();
+        renderHud();
+        renderAccountsList();
+        showToast(`${sourceLabel}: ${state.name}`);
+      }
+
+      // ==========================================
+      // 9. USERNAME + PASSWORD REGISTER & LOG IN
+      // ==========================================
+      function getCloudAccountKey(username, passwordHash) {
+        const safeUser = username.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+        const suffix = passwordHash ? "_" + passwordHash.slice(0, 16) : "_open";
+        return `${safeUser}${suffix}`;
+      }
+
+      async function pushAccountToCloud() {
+        const baseUrl = (localStorage.getItem(CLOUD_URL_KEY) || "").trim().replace(/\/+$/, "");
+        if (!baseUrl) return;
+        const key = getCloudAccountKey(state.name, state.passwordHash || "");
+        const endpoint = `${baseUrl}/button_empire_users/${key}.json`;
+        try {
+          await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+        } catch (e) {
+          console.warn("Cloud push skipped:", e);
+        }
+      }
+
+      async function fetchCloudAccount(username, passwordHash) {
+        const baseUrl = (localStorage.getItem(CLOUD_URL_KEY) || "").trim().replace(/\/+$/, "");
+        if (!baseUrl) return null;
+        const key = getCloudAccountKey(username, passwordHash);
+        const endpoint = `${baseUrl}/button_empire_users/${key}.json`;
+        const res = await fetch(endpoint);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && typeof data.bp === "number" && data.purchased) {
+          data.purchased = normalizePurchasedMap(data.purchased);
+          return data;
+        }
+        return null;
+      }
+
+      document.getElementById("auth-register-btn").addEventListener("click", async () => {
+        const userEl = document.getElementById("auth-username");
+        const passEl = document.getElementById("auth-password");
+        const username = userEl.value.trim();
+        const password = passEl.value.trim();
+
+        if (!username) {
+          showToast("Enter a username");
+          return;
+        }
+        if (password.length < 4) {
+          showToast("Password must be at least 4 characters");
+          return;
+        }
+
+        const existsLocal = store.accounts.some(a => a.name.toLowerCase() === username.toLowerCase());
+        if (existsLocal) {
+          showToast("Username already exists on this device — tap Log In");
+          return;
+        }
+
+        const pwHash = await hashSecret(username, password);
+        persistStoreLocal();
+        const fresh = createFreshSave(username, pwHash);
+        store.accounts.push(fresh);
+        state = fresh;
+        persistStore();
+
+        userEl.value = "";
+        passEl.value = "";
+        renderHud();
+        renderAccountsList();
+        showToast(`Account created: ${username}`);
+      });
+
+      document.getElementById("auth-login-btn").addEventListener("click", async () => {
+        const userEl = document.getElementById("auth-username");
+        const passEl = document.getElementById("auth-password");
+        const username = userEl.value.trim();
+        const password = passEl.value.trim();
+
+        if (!username || !password) {
+          showToast("Enter both username and password");
+          return;
+        }
+
+        const pwHash = await hashSecret(username, password);
+        const localMatch = store.accounts.find(a => a.name.toLowerCase() === username.toLowerCase());
+
+        const cloudUrl = (localStorage.getItem(CLOUD_URL_KEY) || "").trim();
+        if (cloudUrl) {
+          showToast("Checking cloud account...");
+          try {
+            const remote = await fetchCloudAccount(username, pwHash);
+            if (remote) {
+              if (!localMatch || (remote.lastSavedAt || 0) >= (localMatch.lastSavedAt || 0)) {
+                applyImportedAccount(remote, "Logged in from Cloud");
+                userEl.value = "";
+                passEl.value = "";
+                return;
+              }
+            }
+          } catch {
+            showToast("Cloud unreachable — checking local save");
+          }
+        }
+
+        if (localMatch) {
+          const valid = await verifyAccountSecret(localMatch, password);
+          if (!valid) {
+            showToast("Wrong password for " + localMatch.name);
+            return;
+          }
+          persistStoreLocal();
+          state = localMatch;
+          persistStore();
+          userEl.value = "";
+          passEl.value = "";
+          renderHud();
+          renderAccountsList();
+          showToast(`Logged in as ${state.name}`);
+        } else {
+          showToast(cloudUrl ? "Account not found or wrong password" : "Not found locally — add Cloud URL or Create Account");
+        }
+      });
+
+      document.getElementById("accounts-list").addEventListener("click", (e) => {
+        const switchId = e.target.dataset.switch;
+        const delId = e.target.dataset.del;
+
+        if (switchId) {
+          const target = store.accounts.find(a => a.id === switchId);
+          if (!target) return;
+          const doSwitch = () => {
+            persistStoreLocal();
+            state = target;
+            persistStore();
+            renderHud();
+            renderAccountsList();
+            showToast(`Switched to ${state.name}`);
+          };
+          if (isAccountProtected(target)) {
+            openDialog({
+              title: `Log In to ${target.name}`,
+              message: "Enter this account's password to switch:",
+              showSecret: true,
+              secretPlaceholder: "Account password",
+              onConfirm: async ({ secret }) => {
+                const ok = await verifyAccountSecret(target, secret);
+                if (!ok) {
+                  showToast("Incorrect password");
+                  return false;
+                }
+                doSwitch();
+                return true;
+              }
+            });
+          } else {
+            doSwitch();
+          }
+        }
+
+        if (delId) {
+          const target = store.accounts.find(a => a.id === delId);
+          if (!target || store.accounts.length <= 1) return;
+          openDialog({
+            title: `Remove ${target.name}?`,
+            message: isAccountProtected(target)
+              ? "Enter this account's password to remove it from this device:"
+              : "Remove this local save slot from this device?",
+            showSecret: isAccountProtected(target),
+            secretPlaceholder: "Account password",
+            onConfirm: async ({ secret }) => {
+              if (isAccountProtected(target)) {
+                const ok = await verifyAccountSecret(target, secret);
+                if (!ok) {
+                  showToast("Incorrect password");
+                  return false;
+                }
+              }
+              store.accounts = store.accounts.filter(a => a.id !== delId);
+              if (state.id === delId) {
+                state = store.accounts[0];
+              }
+              persistStore();
+              renderHud();
+              renderAccountsList();
+              showToast("Account removed");
+              return true;
+            }
+          });
+        }
+      });
+
+      // ==========================================
+      // 10. CLOUD URL, P2P BEAM, FILE & LINK BACKUPS
+      // ==========================================
+      const elCloudInput = document.getElementById("cloud-db-url");
+      const elSyncBox = document.getElementById("sync-status-box");
+      const elCloudPill = document.getElementById("cloud-status-pill");
+
+      function refreshCloudStatusPill() {
+        const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+        elCloudInput.value = url;
+        if (url) {
+          elCloudPill.textContent = "☁️ Cloud Connected";
+          elCloudPill.style.color = "var(--success)";
+        } else {
+          elCloudPill.textContent = "Local Only";
+          elCloudPill.style.color = "var(--text-muted)";
+        }
+      }
+      refreshCloudStatusPill();
+
+      document.getElementById("save-cloud-btn").addEventListener("click", async () => {
+        const url = elCloudInput.value.trim().replace(/\/+$/, "");
+        if (!url) {
+          localStorage.removeItem(CLOUD_URL_KEY);
+          refreshCloudStatusPill();
+          showToast("Cloud URL cleared");
+          return;
+        }
+        if (!url.startsWith("https://")) {
+          showToast("URL must start with https://");
+          return;
+        }
+        localStorage.setItem(CLOUD_URL_KEY, url);
+        refreshCloudStatusPill();
+        await pushAccountToCloud();
+        showToast("Cloud URL saved & current account synced!");
+      });
+
+      function checkUrlSyncHash() {
+        try {
+          if (location.hash && location.hash.startsWith("#sync=")) {
+            const rawCode = decodeURIComponent(location.hash.slice(6));
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(rawCode))));
+            applyImportedAccount(decoded, "Loaded from Sync Link");
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+        } catch (e) {
+          console.warn("URL sync parse skipped:", e);
+        }
+      }
+
+      document.getElementById("copy-link-btn").addEventListener("click", async () => {
+        persistStoreLocal();
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const base = location.href.split("#")[0];
+        const syncUrl = `${base}#sync=${encodeURIComponent(code)}`;
+        try {
+          await navigator.clipboard.writeText(syncUrl);
+          showToast("Instant Sync Link copied!");
+        } catch {
+          openDialog({
+            title: "Instant Sync Link",
+            message: "Open this link on your other device to load your account immediately:",
+            showCode: true,
+            onConfirm: () => true
+          });
+          document.getElementById("dialog-code-input").value = syncUrl;
+        }
+      });
+
+      let activePeer = null;
+      document.getElementById("host-sync-btn").addEventListener("click", () => {
+        if (typeof Peer === "undefined") {
+          showToast("Offline mode: use Sync Link or Save File");
+          return;
+        }
+        if (activePeer) {
+          try { activePeer.destroy(); } catch {}
+        }
+        const pairCode = String(Math.floor(100000 + Math.random() * 900000));
+        const peerId = "be-sync-" + pairCode;
+        elSyncBox.style.display = "block";
+        elSyncBox.innerHTML = "Connecting relay...";
+
+        activePeer = new Peer(peerId);
+        activePeer.on("open", () => {
+          elSyncBox.innerHTML = `
+            <div style="font-weight:800;color:var(--accent);font-size:15px;">Pair Code: ${pairCode}</div>
+            <div style="color:var(--text-muted);margin-top:3px;">Keep this open. On your other device, tap <b>Receive From Device</b> and enter <b>${pairCode}</b>.</div>
+          `;
+        });
+        activePeer.on("connection", (conn) => {
+          conn.on("open", () => {
+            persistStoreLocal();
+            conn.send({ type: "ACCOUNT_SYNC", payload: state });
+            elSyncBox.innerHTML = `<span style="color:var(--success);font-weight:700;">✓ Account "${state.name}" sent!</span>`;
+            showToast("Account beamed to other device!");
+            setTimeout(() => { try { activePeer.destroy(); } catch {} }, 1500);
+          });
+        });
+        activePeer.on("error", (err) => {
+          elSyncBox.innerHTML = `<span style="color:var(--danger);">Relay error (${err.type}). Check internet or use Sync Link.</span>`;
+        });
+      });
+
+      document.getElementById("join-sync-btn").addEventListener("click", () => {
+        if (typeof Peer === "undefined") {
+          showToast("Offline mode: use Sync Link or Save File");
+          return;
+        }
+        openDialog({
+          title: "Receive From Another Device",
+          message: "Enter the 6-digit Pair Code shown on your first device:",
+          showSecret: true,
+          secretPlaceholder: "6-digit Pair Code",
+          secretMax: 6,
+          secretType: "text",
+          onConfirm: ({ secret }) => {
+            if (!/^\d{6}$/.test(secret)) {
+              showToast("Enter the 6-digit Pair Code");
+              return false;
+            }
+            elSyncBox.style.display = "block";
+            elSyncBox.innerHTML = `Connecting to device <b>${secret}</b>...`;
+            if (activePeer) {
+              try { activePeer.destroy(); } catch {}
+            }
+            activePeer = new Peer();
+            activePeer.on("open", () => {
+              const conn = activePeer.connect("be-sync-" + secret);
+              conn.on("data", (msg) => {
+                if (msg && msg.type === "ACCOUNT_SYNC" && msg.payload) {
+                  applyImportedAccount(msg.payload, "Received Account");
+                  elSyncBox.innerHTML = `<span style="color:var(--success);font-weight:700;">✓ Synced "${msg.payload.name}"!</span>`;
+                  setTimeout(() => { try { activePeer.destroy(); } catch {} }, 1000);
+                }
+              });
+              conn.on("error", () => {
+                elSyncBox.innerHTML = `<span style="color:var(--danger);">Could not connect. Check the 6-digit code.</span>`;
+              });
+            });
+            return true;
+          }
+        });
+      });
+
+      document.getElementById("export-file-btn").addEventListener("click", () => {
+        persistStoreLocal();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `button-empire-${state.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Save file downloaded!");
+      });
+
+      const fileInput = document.getElementById("import-file-input");
+      document.getElementById("import-file-btn").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            applyImportedAccount(imported, "Loaded File");
+          } catch {
+            showToast("Invalid save file");
+          }
+          fileInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("copy-code-btn").addEventListener("click", async () => {
+        persistStoreLocal();
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast("Save code copied to clipboard!");
+        } catch {
+          openDialog({
+            title: "Your Save Code",
+            message: "Copy this backup code and store it somewhere safe:",
+            showCode: true,
+            onConfirm: () => true
+          });
+          document.getElementById("dialog-code-input").value = code;
+        }
+      });
+
+      document.getElementById("paste-code-btn").addEventListener("click", () => {
+        openDialog({
+          title: "Load Save Code",
+          message: "Paste your Button Empire save code below to restore your account:",
+          showCode: true,
+          onConfirm: ({ code }) => {
+            try {
+              const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
+              applyImportedAccount(decoded, "Restored Account");
+              return true;
+            } catch {
+              showToast("Invalid save code");
+              return false;
+            }
+          }
+        });
+      });
+
+      function persistStore() {
+        persistStoreLocal();
+        pushAccountToCloud();
+      }
+
+      // ==========================================
+      // 11. MODALS, SETTINGS & RESET
+      // ==========================================
+      function openModal(id) {
+        if (id === "shop-modal") renderShop();
+        if (id === "stats-modal") renderStats();
+        if (id === "settings-modal") renderSettings();
+        if (id === "accounts-modal") {
+          refreshCloudStatusPill();
+          renderAccountsList();
+        }
+        document.getElementById(id).classList.add("open");
+      }
+
+      document.getElementById("open-shop-btn").addEventListener("click", () => openModal("shop-modal"));
+      document.getElementById("open-stats-btn").addEventListener("click", () => openModal("stats-modal"));
+      document.getElementById("open-settings-btn").addEventListener("click", () => openModal("settings-modal"));
+      document.getElementById("open-accounts-btn").addEventListener("click", () => openModal("accounts-modal"));
+      document.getElementById("settings-accounts-btn").addEventListener("click", () => {
+        document.getElementById("settings-modal").classList.remove("open");
+        openModal("accounts-modal");
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.close).classList.remove("open");
+        });
+      });
+
+      document.getElementById("shop-tabs").addEventListener("click", (e) => {
+        const tab = e.target.closest(".tab-btn");
+        if (!tab) return;
+        document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentShopCat = tab.dataset.cat;
+        renderShop();
+      });
+
+      const settingBindings = [
+        ["toggle-sound", "sound"],
+        ["toggle-music", "music"],
+        ["toggle-vibration", "vibration"],
+        ["toggle-animations", "animations"],
+        ["toggle-reduced", "reducedEffects"]
+      ];
+      for (const [btnId, key] of settingBindings) {
+        document.getElementById(btnId).addEventListener("click", () => {
+          state.settings[key] = !state.settings[key];
+          if (key === "music") updateMusicLoop();
+          persistStore();
+          renderSettings();
+        });
+      }
+
+      document.getElementById("reset-progress-btn").addEventListener("click", () => {
+        openDialog({
+          title: `Reset ${state.name}?`,
+          message: isAccountProtected(state)
+            ? "Enter this account's password to confirm resetting all BP and upgrades:"
+            : "Are you sure you want to reset all BP, upgrades, and stats for this account?",
+          showSecret: isAccountProtected(state),
+          secretPlaceholder: "Account password",
+          onConfirm: async ({ secret }) => {
+            if (isAccountProtected(state)) {
+              const ok = await verifyAccountSecret(state, secret);
+              if (!ok) {
+                showToast("Incorrect password");
+                return false;
+              }
+            }
+            const keptName = state.name;
+            const keptHash = state.passwordHash || "";
+            const keptPin = state.pin || "";
+            const keptId = state.id;
+            const keptSettings = { ...state.settings };
+            state = createFreshSave(keptName, keptHash);
+            if (keptPin) state.pin = keptPin;
+            state.id = keptId;
+            state.settings = keptSettings;
+            persistStore();
+            renderHud();
+            document.getElementById("settings-modal").classList.remove("open");
+            showToast("Account progress reset");
+            return true;
+          }
+        });
+      });
+
+      // ==========================================
+      // 12. OFFLINE EARNINGS & STARTUP
+      // ==========================================
+      function checkOfflineEarnings() {
+        const offlineLvl = getUpgradeLevel("spc_offline");
+        if (offlineLvl <= 0 || !state.lastSavedAt) return;
+        const elapsedSec = Math.floor((Date.now() - state.lastSavedAt) / 1000);
+        if (elapsedSec < 30) return;
+        const cappedSec = Math.min(elapsedSec, 6 * 3600);
+        const cps = getAutoCps();
+        if (cps <= 0) return;
+        const rate = 0.04 * offlineLvl;
+        const earned = Math.floor(cappedSec * cps * getClickPower() * rate);
+        if (earned > 0) {
+          state.bp += earned;
+          state.lifetimeBp += earned;
+          persistStore();
+          openDialog({
+            title: "Welcome Back!",
+            message: `While you were away (${formatTime(cappedSec)}), Offline Lv.${offlineLvl} (${Math.round(rate * 100)}%) earned +${formatNum(earned)} BP!`,
+            onConfirm: () => true
+          });
+        }
+      }
+
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      checkUrlSyncHash();
+      renderHud();
+      checkOfflineEarnings();
+      if (localStorage.getItem(CLOUD_URL_KEY) && state.passwordHash) {
+        fetchCloudAccount(state.name, state.passwordHash).then(remote => {
+          if (remote && (remote.lastSavedAt || 0) > (state.lastSavedAt || 0)) {
+            applyImportedAccount(remote, "Synced Latest Save");
+          }
+        }).catch(() => {});
+      }
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>
